@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<!-- Created by GNU Texinfo 7.3, https://www.gnu.org/software/texinfo/ -->
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>multimetro quater gnuplot (Marco&rsquo;s 2026 Weblog)</title>
+
+<meta name="description" content="multimetro quater gnuplot (Marco&rsquo;s 2026 Weblog)">
+<meta name="keywords" content="multimetro quater gnuplot (Marco&rsquo;s 2026 Weblog)">
+<meta name="resource-type" content="document">
+<meta name="distribution" content="global">
+<meta name="Generator" content="makeinfo">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<link href="index.html" rel="start" title="Top">
+<link href="Dec-13.html" rel="up" title="Dec 13">
+<link href="multimetro-ode.html" rel="next" title="multimetro ode">
+<link href="multimetro-quater-notazione.html" rel="prev" title="multimetro quater notazione">
+<style type="text/css">
+a.copiable-link {visibility: hidden; text-decoration: none; line-height: 0em}
+div.center {text-align:center}
+div.example {margin-left: 3.2em}
+span:hover a.copiable-link {visibility: visible}
+</style>
+<link rel="stylesheet" type="text/css" href="weblog.css">
+
+
+</head>
+
+<body>
+<div class="unnumberedsec-level-extent" id="multimetro-quater-gnuplot">
+<p class="nav-panel">
+<span class="nav-button"><span class="nav-label">Next: </span><span class="nav-link"><a href="multimetro-ode.html" accesskey="n" rel="next">L&rsquo;equazione differenziale</a></span></span>, <span class="nav-button"><span class="nav-label">Previous: </span><span class="nav-link"><a href="multimetro-quater-notazione.html" accesskey="p" rel="prev">Sulla notazione matematica</a></span></span>, <span class="nav-button"><span class="nav-label">Up: </span><span class="nav-link"><a href="Dec-13.html" accesskey="u" rel="up">Finanza personale, multimetro finanziario, quater</a></span></span><span class="nav-button"> &nbsp; </span></p>
+<hr>
+<h3 class="unnumberedsec" id="Come-genero-le-figure"><span>Come genero le figure<a class="copiable-link" href="#Come-genero-le-figure"> &para;</a></span></h3>
+
+
+<p>Tanti anni fa  ho usato un po&rsquo; <a class="url" href="http://gnuplot.info/"><code class="command">gnuplot</code></a>, ma poi
+ho  dimenticato tutto;  il  sistema  operativo <em class="emph">Slackware64  15.0</em>  che uso  &egrave;
+distribuito  con la  versione 5.4.3;  ho ricominciato  da zero  per questa  serie sul
+multimetro finanziario: gli <em class="emph">script</em> risultanti sono piuttosto brutti.
+</p>
+<p>Un po&rsquo;  per volta  i nuovi  <em class="emph">script</em> dovrebbero  diventare leggibili  e decenti;
+quelli  vecchi forse  li revisioner&ograve;  o forse  no; rivederli  non sarebbe  inutile,
+perch&eacute; li userei come punto di partenza per quelli nuovi.
+</p>
+<p>Comunque: per  aderire ai  requisiti della  <a class="url" href="../weblog-license.html"><em class="emph"><abbr class="acronym">gnu</abbr>
+Free Documentation  License</em></a>, che  uso per questo  <em class="emph">weblog</em>, &egrave;  ora possibile
+visualizzare  gli  <em class="emph">script</em>  che  generano le  figure  cliccando  sulla  scritta
+<abbr class="acronym">codice</abbr>  sotto ogni  figura.   Dovrei fare  di pi&uacute;  per  aderire a  quella
+licenza&hellip;
+</p>
+<p>Per il calcolo  del rendimento effettivo con metodo numerico:  mi sono fatto scrivere
+un semplice algoritmo di  bisezione da <a class="url" href="https://mistral.ai/"><em class="emph">Mistral</em></a>, che
+poi ho ripulito; un po&rsquo; perch&eacute; anch&rsquo;io voglio giocare con la generazione di codice;
+un po&rsquo; perch&eacute; mi ricordo poco o nulla dei miei studi di <em class="emph">Ricerca Operativa</em>.
+</p>
+<div class="example smallexample">
+<pre class="verbatim"># bisezione.gnuplot -- -*- coding: utf-8-unix -*-
+#
+# Trova lo zero d'una funzione  in un intervallo usando l'algoritmo di
+# bisezione.
+
+# ARG1 - stringa rappresentante il nome della funzione; deve accettare
+# un valore d'ascissa come singolo argomento; deve ritornare un valore
+# d'ordinata.
+
+# ARG2   -   valore    d'ascissa   rappresentante   l'estremo   minore
+# dell'intervallo di ricerca.
+
+# ARG3   -   valore   d'ascissa  rappresentante   l'estremo   maggiore
+# dell'intervallo di ricerca.
+
+# bisezione_XX - al termine dell'esecuzione la radice risultante è
+# memorizzata in questa variabile.
+
+bisezione_verboso = (exists(&quot;bisezione_silente&quot;))? 0 : 1
+
+bisezione_FUNC(t)  = @ARG1(t)
+bisezione_FUNCNAME = ARG1
+
+# Intervallo iniziale [bisezione_SX, bisezione_RX],  deve soddisfare:
+#
+#   bisezione_FUNC(bisezione_SX) * bisezione_FUNC(bisezione_RX) &lt; 0
+#
+bisezione_SX = @ARG2
+bisezione_RX = @ARG3
+
+# Tolleranza per la convergenza
+bisezione_TOLLERANZA = 1e-6
+
+# Numero massimo di iterazioni
+bisezione_NUMERO_MASSIMO_ITERAZIONI = 100
+
+# Verifica che bisezione_FUNC(bisezione_SX) * bisezione_FUNC(bisezione_RX) &lt; 0
+if (bisezione_FUNC(bisezione_SX) * bisezione_FUNC(bisezione_RX) &gt;= 0) {
+    printerr sprintf(&quot;\nbisezione: errore: %s(SX)=%f e %s(RX)=%f devono avere segni opposti.\
+  Scegli un altro intervallo.&quot;, \
+  	 bisezione_FUNCNAME, bisezione_FUNC(bisezione_SX), bisezione_FUNCNAME, bisezione_FUNC(bisezione_RX))
+    exit status 2
+}
+
+# Metodo di bisezione
+if (bisezione_verboso) {
+   print sprintf(&quot;\nbisezione: applico il metodo di bisezione per trovare \
+lo zero di %s(XX) in [%+f, %+f].&quot;, bisezione_FUNCNAME, bisezione_SX, bisezione_RX)
+   print sprintf(&quot;\nIterazione\tSX\t\tRX\t\tXX\t\t %s(XX)&quot;, bisezione_FUNCNAME)
+}
+
+bisezione_XX = 0
+bisezione_ITER = 0
+bisezione_RESIDUO = 0
+while (((bisezione_RX - bisezione_SX) &gt; bisezione_TOLLERANZA) &amp;&amp; \
+       (bisezione_ITER &lt; bisezione_NUMERO_MASSIMO_ITERAZIONI)) {
+    bisezione_XX = (bisezione_SX + bisezione_RX) / 2.0
+    bisezione_RESIDUO = bisezione_FUNC(bisezione_XX)
+    if (bisezione_verboso) {
+       print sprintf(&quot;%d\t\t%+.6f\t%+.6f\t%+.6f\t%+.6f&quot;, \
+       	     bisezione_ITER, bisezione_SX, bisezione_RX, bisezione_XX, bisezione_RESIDUO)
+    }
+    if (0 == bisezione_RESIDUO) {
+        if (bisezione_verboso) {
+           print sprintf(&quot;bisezione: trovato zero esatto in XX=%+f&quot;, bisezione_XX)
+        }
+        break
+    } else {
+       if (bisezione_FUNC(bisezione_SX) * bisezione_RESIDUO &lt; 0) {
+         bisezione_RX = bisezione_XX  # Lo zero è in [bisezione_SX, bisezione_XX]
+       } else {
+         bisezione_SX = bisezione_XX  # Lo zero è in [bisezione_XX, bisezione_RX]
+       }
+    }
+    bisezione_ITER = bisezione_ITER + 1
+}
+
+# Risultato finale.
+if (bisezione_verboso) {
+   print sprintf(&quot;\nbisezione: dopo %d iterazioni: XX=%+f, %s(XX)=%+f\n&quot;, \
+      bisezione_ITER, bisezione_XX, bisezione_FUNCNAME, bisezione_FUNC(bisezione_XX))
+}
+
+### end of file
+</pre></div>
+
+<p>Per  capire   come  usarlo:   definiamo  la  seguente   sinusoide  smorzata   che  al
+<em class="emph">Politecnico  di Milano</em>  m&rsquo;hanno sempre  detto che  si chiami  &ldquo;cissoide&rdquo;, ma
+sembra che non sia cos&iacute;.
+</p>
+<div class="example">
+<pre class="example-preformatted">N     = -10.0
+L     = log1p(N / 100.0)
+T     = 1.0
+omega = 2.0 * pi / T
+phi   = 2.0 * pi / 6.0
+C     = 9.5
+f(t)  = C * exp(L * t) * cos(omega * t - phi)
+</pre></div>
+
+<div class="float">
+<div class="center"><a class="url" href="img/multimetro-gnuplot-esempio--figura-100.png"><img class="image" src="img/multimetro-gnuplot-esempio--figura-100.png" alt="img/multimetro-gnuplot-esempio--figura-100"></a>
+</div><div class="caption"><p><a class="url" href="code/multimetro-gnuplot-esempio--figura-100.gnuplot"><abbr class="acronym">codice</abbr></a></p></div></div>
+<p>Dalla figura  si vede  che lo  zero con ascissa  positiva minore  &egrave; nell&rsquo;intervallo
+<em class="math">[0,3; 0,5]</em>; possiamo calcolare il valore d&rsquo;ascissa che annulla la funzione con
+il codice:
+</p>
+<div class="example">
+<pre class="example-preformatted">call &quot;bisezione.gnuplot&quot; &quot;f&quot; 0.3 0.5
+radice = bisezione_XX
+</pre></div>
+
+<p>con cui  memorizziamo il  risultato nella variabile  &lsquo;<samp class="samp">radice</samp>&rsquo;; il  risultato &egrave;
+<em class="math">&approx;&nbsp;0,416666</em>.   Possiamo calcolare  altre radici,  per esempio  si
+vede che c&rsquo;&egrave; uno zero nell&rsquo;intervallo <em class="math">[2,5; 3]</em>:
+</p>
+<div class="example">
+<pre class="example-preformatted">call &quot;bisezione.gnuplot&quot; &quot;f&quot; 2.5 3.0
+radice = bisezione_XX
+</pre></div>
+
+<p>il risultato &egrave; <em class="math">&approx;&nbsp;2,916667</em>.
+</p>
+</div>
+<hr>
+<p class="nav-panel">
+<span class="nav-button"><span class="nav-label">Next: </span><span class="nav-link"><a href="multimetro-ode.html">L&rsquo;equazione differenziale</a></span></span>, <span class="nav-button"><span class="nav-label">Previous: </span><span class="nav-link"><a href="multimetro-quater-notazione.html">Sulla notazione matematica</a></span></span>, <span class="nav-button"><span class="nav-label">Up: </span><span class="nav-link"><a href="Dec-13.html">Finanza personale, multimetro finanziario, quater</a></span></span><span class="nav-button"> &nbsp; </span></p>
+
+
+
+</body>
+</html>
